@@ -176,8 +176,7 @@ export default function App() {
         unsubProofs();
         unsubChat();
         unsubSupport();
-      };
-    }, [user]);
+      }, [user]);
 
   const threads = useMemo(() => {
     const map = new Map();
