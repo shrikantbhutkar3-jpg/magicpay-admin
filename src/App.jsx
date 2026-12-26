@@ -340,38 +340,45 @@ useEffect(() => {
 
    const sendReply = async (e) => {
     e.preventDefault();
-    if (!canManageOperations) return;
     const trimmed = replyText.trim();
     if (!trimmed) return;
+
+    if (!canManageOperations) {
+      alert(`No permission to send (role: ${role})`);
+      return;
+    }
 
     const cid = selectedCustomerId || "general";
     const activeThread = threads.find((t) => t.customerId === cid);
     const customerEmail = activeThread?.customerName || "";
 
-    await addDoc(collection(db, "live_chat"), {
-      customerId: cid,
-      customerName: customerEmail || cid,
-      sender: user?.email || "team",
-      senderRole: "admin",
-      text: trimmed,
-      createdAt: Date.now(),
-    });
-
-    if (cid !== "general") {
-      await addDoc(collection(db, "supportMessages"), {
-        uid: cid,
-        email: customerEmail,
-        channel: "admin",
-        sender: "admin",
+    try {
+      await addDoc(collection(db, "live_chat"), {
+        customerId: cid,
+        customerName: customerEmail || cid,
+        sender: user?.email || "team",
+        senderRole: "admin",
         text: trimmed,
-        attachmentUrl: "",
-        createdAt: serverTimestamp(),
+        createdAt: Date.now(),
       });
+
+      if (cid !== "general") {
+        await addDoc(collection(db, "supportMessages"), {
+          uid: cid,
+          email: customerEmail,
+          channel: "admin",
+          sender: "admin",
+          text: trimmed,
+          attachmentUrl: "",
+          createdAt: serverTimestamp(),
+        });
+      }
+
+      setReplyText("");
+    } catch (err) {
+      alert("Reply failed: " + (err?.message || err));
     }
-
-    setReplyText("");
   };
-
   const startCustomerThread = (e) => {
     e.preventDefault();
     const cid = newCustomerId.trim();
