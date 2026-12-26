@@ -342,7 +342,10 @@ useEffect(() => {
     e.preventDefault();
      alert("clicked");
     const trimmed = replyText.trim();
-    if (!trimmed) return;
+    if (!trimmed) {
+      alert("empty");
+      return;
+    }
 
     if (!canManageOperations) {
       alert(`No permission to send (role: ${role})`);
@@ -352,6 +355,7 @@ useEffect(() => {
     const cid = selectedCustomerId || "general";
     const activeThread = threads.find((t) => t.customerId === cid);
     const customerEmail = activeThread?.customerName || "";
+    alert(`cid=${cid}`)
 
     try {
       await addDoc(collection(db, "live_chat"), {
