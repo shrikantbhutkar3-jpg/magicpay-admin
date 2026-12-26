@@ -77,9 +77,16 @@ export default function App() {
   const [newCustomerId, setNewCustomerId] = useState("");
 
   // Shared permission: Admin + Approved Team Members both have full operational access
-  const canManageOperations = role === "admin" || role === "member";
-
-  useEffect(() => onAuthStateChanged(auth, setUser), []);
+  
+useEffect(() => {
+    const unsubAuth = onAuthStateChanged(auth, (currentUser) => {
+      setUser(currentUser || null);
+      if (!currentUser) {
+        setRole("loading");
+      }
+    });
+    return () => unsubAuth();
+  }, []);
 
   useEffect(() => {
     if (!user) {
@@ -122,52 +129,51 @@ export default function App() {
     });
 
     let liveList = [];
-      let supportList = [];
+    let supportList = [];
 
-      const mergeAndSet = () => {
-        const combined = [...liveList, ...supportList].sort(
-          (a, b) => (a.createdAt?.seconds || a.createdAt || 0) - (b.createdAt?.seconds || b.createdAt || 0)
-        );
-        setMessages(combined);
-      };
+    const mergeAndSet = () => {
+      const combined = [...liveList, ...supportList].sort(
+        (a, b) => (a.createdAt?.seconds || a.createdAt || 0) - (b.createdAt?.seconds || b.createdAt || 0)
+      );
+      setMessages(combined);
+    };
 
-      const unsubChat = onSnapshot(
-        query(collection(db, "live_chat"), orderBy("createdAt", "asc")),
-        (snap) => {
-          liveList = snap.docs.map((d) => ({
+    const unsubChat = onSnapshot(
+      query(collection(db, "live_chat"), orderBy("createdAt", "asc")),
+      (snap) => {
+        liveList = snap.docs.map((d) => ({
+          id: d.id,
+          customerId: d.data().customerId || "general",
+          customerName: d.data().customerName || d.data().customerId || "General Support",
+          sender: d.data().sender || "Team",
+          senderRole: d.data().senderRole || "admin",
+          text: d.data().text || "",
+          imageBase64: d.data().imageBase64 || "",
+          createdAt: d.data().createdAt || 0,
+        }));
+        mergeAndSet();
+      }
+    );
+
+    const unsubSupport = onSnapshot(
+      collection(db, "supportMessages"),
+      (snap) => {
+        supportList = snap.docs.map((d) => {
+          const data = d.data();
+          return {
             id: d.id,
-            customerId: d.data().customerId || "general",
-            customerName: d.data().customerName || d.data().customerId || "General Support",
-            sender: d.data().sender || "Team",
-            senderRole: d.data().senderRole || "admin",
-            text: d.data().text || "",
-            imageBase64: d.data().imageBase64 || "",
-            createdAt: d.data().createdAt || 0,
-          }));
-          mergeAndSet();
-        }
-      );
-
-      const unsubSupport = onSnapshot(
-        collection(db, "supportMessages"),
-        (snap) => {
-          supportList = snap.docs.map((d) => {
-            const data = d.data();
-            return {
-              id: d.id,
-              customerId: data.uid || data.channel || "general",
-              customerName: data.email || data.uid || "Customer",
-              sender: data.sender || "user",
-              senderRole: data.sender === "admin" ? "admin" : "customer",
-              text: data.text || "",
-              imageBase64: data.attachmentUrl || "",
-              createdAt: data.createdAt || 0,
-            };
-          });
-          mergeAndSet();
-        }
-      );
-    });
+            customerId: data.uid || data.channel || "general",
+            customerName: data.email || data.uid || "Customer",
+            sender: data.sender || "user",
+            senderRole: data.sender === "admin" ? "admin" : "customer",
+            text: data.text || "",
+            imageBase64: data.attachmentUrl || "",
+            createdAt: data.createdAt || 0,
+          };
+        });
+        mergeAndSet();
+      }
+    );
 
     return () => {
       unsubRole();
@@ -178,7 +184,6 @@ export default function App() {
       unsubSupport();
     };
   }, [user]);
-
   const threads = useMemo(() => {
     const map = new Map();
     for (const m of messages) {
