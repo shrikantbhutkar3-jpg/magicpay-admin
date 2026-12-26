@@ -341,22 +341,14 @@ useEffect(() => {
    const sendReply = async (e) => {
     e.preventDefault();
      alert("v2-clicked");
-    try {
-  const trimmed = (replyText || "").trim();
+    const trimmed = (replyText || "").trim();
   if (!trimmed) {
     alert("empty");
     return;
   }
   alert("trimmed=" + trimmed);
-} catch (e) {
-  alert("ERR1: " + (e?.message || e));
-  return;
-    
+      
 
-    if (!canManageOperations) {
-      alert(`No permission to send (role: ${role})`);
-      return;
-    }
 
     const cid = selectedCustomerId || "general";
     const activeThread = threads.find((t) => t.customerId === cid);
