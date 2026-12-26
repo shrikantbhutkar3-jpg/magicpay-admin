@@ -331,7 +331,7 @@ useEffect(() => {
     if (!canManageOperations) {
       alert("You do not have permission to delete screenshots.");
       return;
-    }const
+    }
     const ok = window.confirm(`Delete screenshot from ${proof.customerName || proof.customerId || "customer"}?`);
     if (!ok) return;
     await deleteDoc(doc(db, "payment_proofs", proof.id));
