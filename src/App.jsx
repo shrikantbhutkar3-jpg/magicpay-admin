@@ -340,6 +340,7 @@ useEffect(() => {
 
    const sendReply = async (e) => {
     e.preventDefault();
+     alert("clicked");
     const trimmed = replyText.trim();
     if (!trimmed) return;
 
