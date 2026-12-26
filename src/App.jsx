@@ -121,19 +121,52 @@ export default function App() {
       setProofs(snap.docs.map((d) => ({ id: d.id, ...d.data() })));
     });
 
-    const chatQuery = query(collection(db, "live_chat"), orderBy("createdAt", "asc"));
-    const unsubChat = onSnapshot(chatQuery, (snap) => {
-      const list = snap.docs.map((d) => ({
-        id: d.id,
-        customerId: d.data().customerId || "general",
-        customerName: d.data().customerName || d.data().customerId || "General Support",
-        sender: d.data().sender || "Team",
-        senderRole: d.data().senderRole || "admin",
-        text: d.data().text || "",
-        imageBase64: d.data().imageBase64 || "",
-        createdAt: d.data().createdAt || 0,
-      }));
-      setMessages(list);
+    let liveList = [];
+      let supportList = [];
+
+      const mergeAndSet = () => {
+        const combined = [...liveList, ...supportList].sort(
+          (a, b) => (a.createdAt?.seconds || a.createdAt || 0) - (b.createdAt?.seconds || b.createdAt || 0)
+        );
+        setMessages(combined);
+      };
+
+      const unsubChat = onSnapshot(
+        query(collection(db, "live_chat"), orderBy("createdAt", "asc")),
+        (snap) => {
+          liveList = snap.docs.map((d) => ({
+            id: d.id,
+            customerId: d.data().customerId || "general",
+            customerName: d.data().customerName || d.data().customerId || "General Support",
+            sender: d.data().sender || "Team",
+            senderRole: d.data().senderRole || "admin",
+            text: d.data().text || "",
+            imageBase64: d.data().imageBase64 || "",
+            createdAt: d.data().createdAt || 0,
+          }));
+          mergeAndSet();
+        }
+      );
+
+      const unsubSupport = onSnapshot(
+        collection(db, "supportMessages"),
+        (snap) => {
+          supportList = snap.docs.map((d) => {
+            const data = d.data();
+            return {
+              id: d.id,
+              customerId: data.uid || data.channel || "general",
+              customerName: data.email || data.uid || "Customer",
+              sender: data.sender || "user",
+              senderRole: data.sender === "admin" ? "admin" : "customer",
+              text: data.text || "",
+              imageBase64: data.attachmentUrl || "",
+              createdAt: data.createdAt || 0,
+            };
+          });
+          mergeAndSet();
+        }
+      );
     });
 
     return () => {
