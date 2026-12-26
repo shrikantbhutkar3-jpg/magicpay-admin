@@ -170,13 +170,14 @@ export default function App() {
     });
 
     return () => {
-      unsubRole();
-      unsubRequests();
-      unsubMembers();
-      unsubProofs();
-      unsubChat();
-    };
-  }, [user]);
+        unsubRole();
+        unsubRequests();
+        unsubMembers();
+        unsubProofs();
+        unsubChat();
+        unsubSupport();
+      };
+    }, [user]);
 
   const threads = useMemo(() => {
     const map = new Map();
