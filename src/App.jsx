@@ -331,27 +331,44 @@ useEffect(() => {
     if (!canManageOperations) {
       alert("You do not have permission to delete screenshots.");
       return;
-    }
+    }const
     const ok = window.confirm(`Delete screenshot from ${proof.customerName || proof.customerId || "customer"}?`);
     if (!ok) return;
     await deleteDoc(doc(db, "payment_proofs", proof.id));
     if (selectedProof?.id === proof.id) setSelectedProof(null);
   };
 
-  const sendReply = async (e) => {
+   const sendReply = async (e) => {
     e.preventDefault();
     if (!canManageOperations) return;
     const trimmed = replyText.trim();
     if (!trimmed) return;
+
     const cid = selectedCustomerId || "general";
+    const activeThread = threads.find((t) => t.customerId === cid);
+    const customerEmail = activeThread?.customerName || "";
+
     await addDoc(collection(db, "live_chat"), {
       customerId: cid,
-      customerName: threads.find((t) => t.customerId === cid)?.customerName || cid,
-      sender: user?.email || "Team",
+      customerName: customerEmail || cid,
+      sender: user?.email || "team",
       senderRole: "admin",
       text: trimmed,
       createdAt: Date.now(),
     });
+
+    if (cid !== "general") {
+      await addDoc(collection(db, "supportMessages"), {
+        uid: cid,
+        email: customerEmail,
+        channel: "admin",
+        sender: "admin",
+        text: trimmed,
+        attachmentUrl: "",
+        createdAt: serverTimestamp(),
+      });
+    }
+
     setReplyText("");
   };
 
