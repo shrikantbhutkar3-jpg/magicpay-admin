@@ -351,10 +351,7 @@ useEffect(() => {
 } catch (e) {
   alert("ERR1: " + (e?.message || e));
   return;
-    }
-      alert("empty");
-      return;
-    }
+    
 
     if (!canManageOperations) {
       alert(`No permission to send (role: ${role})`);
