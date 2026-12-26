@@ -340,20 +340,20 @@ useEffect(() => {
 
    const sendReply = async (e) => {
     e.preventDefault();
-     alert("v2-clicked");
+    
     const trimmed = (replyText || "").trim();
   if (!trimmed) {
     alert("empty");
     return;
   }
-  alert("trimmed=" + trimmed);
+  
       
 
 
     const cid = selectedCustomerId || "general";
     const activeThread = threads.find((t) => t.customerId === cid);
     const customerEmail = activeThread?.customerName || "";
-    alert(`cid=${cid}`)
+    
 
     try {
       await addDoc(collection(db, "live_chat"), {
