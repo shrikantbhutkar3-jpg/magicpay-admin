@@ -308,6 +308,7 @@ useEffect(() => {
       return;
     }
     setSavingConfig(true);
+    alert("save-start");
     try {
       await setDoc(
         doc(db, "magicpay_config", "main"),
@@ -321,7 +322,9 @@ useEffect(() => {
         },
         { merge: true }
       );
-      alert("Settings saved to Firestore.");
+      } catch (err) {
+  alert("save-err: " + (err?.message || err));
+      
     } finally {
       setSavingConfig(false);
     }
