@@ -341,8 +341,17 @@ useEffect(() => {
    const sendReply = async (e) => {
     e.preventDefault();
      alert("v2-clicked");
-    const trimmed = replyText.trim();
-    if (!trimmed) {
+    try {
+  const trimmed = (replyText || "").trim();
+  if (!trimmed) {
+    alert("empty");
+    return;
+  }
+  alert("trimmed=" + trimmed);
+} catch (e) {
+  alert("ERR1: " + (e?.message || e));
+  return;
+    }
       alert("empty");
       return;
     }
