@@ -287,7 +287,7 @@ useEffect(() => {
   };
 
   const handleQrFileChange = async (e) => {
-    if (!canManageOperations) return;
+    
     const file = e.target.files?.[0];
     if (!file) return;
     try {
