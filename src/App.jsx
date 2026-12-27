@@ -550,7 +550,7 @@ useEffect(() => {
           </div>
         )}
         <input placeholder="Offer / Notice" value={notice} onChange={(e) => setNotice(e.target.value)} style={{ width: "100%", padding: 10, borderRadius: 8, marginBottom: 10, boxSizing: "border-box" }} />
-        <button onClick={() => { alert("btn-click"); saveConfig(); }} disabled={savingConfig} style={{ padding: "10px 16px", borderRadius: 8, border: 0, fontWeight: 700, cursor: "pointer", background: "#D4AF37", color: "#111" }}>
+        <button onClick={saveConfig} disabled={savingConfig} style={{ padding: "10px 16px", borderRadius: 8, border: 0, fontWeight: 700, cursor: "pointer", background: "#D4AF37", color: "#111" }}>
   {savingConfig ? "Saving..." : "Save to Firestore"}
 </button>
 </div>
