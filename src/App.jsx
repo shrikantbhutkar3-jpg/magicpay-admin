@@ -303,12 +303,7 @@ useEffect(() => {
   };
 
   const saveConfig = async () => {
-    if (!canManageOperations) {
-      alert("You do not have permission to save config.");
-      return;
-    }
     setSavingConfig(true);
-    alert("save-start");
     try {
       await setDoc(
         doc(db, "magicpay_config", "main"),
@@ -322,14 +317,13 @@ useEffect(() => {
         },
         { merge: true }
       );
-      } catch (err) {
-  alert("save-err: " + (err?.message || err));
-      
+      alert("Saved successfully!");
+    } catch (err) {
+      alert("Save error: " + (err?.code || err?.message || err));
     } finally {
       setSavingConfig(false);
     }
   };
-
   const deleteScreenshot = async (proof) => {
     if (!canManageOperations) {
       alert("You do not have permission to delete screenshots.");
