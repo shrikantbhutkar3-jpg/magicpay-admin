@@ -317,6 +317,18 @@ useEffect(() => {
         },
         { merge: true }
       );
+      await setDoc(
+        doc(db, "config", "main"),
+        {
+          tier,
+          qrUrl,
+          qrImageBase64,
+          notice,
+          updatedBy: user?.email || "team",
+          updatedAt: Date.now(),
+        },
+        { merge: true }
+      );
       alert("Saved successfully!");
     } catch (err) {
       alert("Save error: " + (err?.code || err?.message || err));
