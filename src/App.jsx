@@ -106,7 +106,7 @@ useEffect(() => {
       }
     });
 
-    getDoc(doc(db, "magicpay_config", "main")).then((snap) => {
+    getDoc(doc(db, "config", "main")).then((snap) => {
       if (snap.exists()) {
         const d = snap.data();
         if (d.tier) setTier(d.tier);
@@ -365,27 +365,18 @@ useEffect(() => {
     
 
     try {
-      await addDoc(collection(db, "live_chat"), {
-        customerId: cid,
-        customerName: customerEmail || cid,
-        sender: user?.email || "team",
-        senderRole: "admin",
-        text: trimmed,
-        createdAt: Date.now(),
-      });
-
       if (cid !== "general") {
         await addDoc(collection(db, "supportMessages"), {
           uid: cid,
           email: customerEmail,
           channel: "admin",
           sender: "admin",
+          senderRole: "admin",
           text: trimmed,
           attachmentUrl: "",
           createdAt: serverTimestamp(),
         });
       }
-
       setReplyText("");
     } catch (err) {
       alert("Reply failed: " + (err?.message || err));
