@@ -91,7 +91,9 @@ export default function App() {
   const [qrImageBase64, setQrImageBase64] = useState("");
   const [notice, setNotice] = useState("");
   const [savingConfig, setSavingConfig] = useState(false);
-
+  const [upiId, setUpiId] = useState("");
+  const [telegramUrl, setTelegramUrl] = useState("");
+  const [supportUrl, setSupportUrl] = useState("");
   const [proofs, setProofs] = useState([]);
   const [selectedProof, setSelectedProof] = useState(null);
 
@@ -143,6 +145,9 @@ useEffect(() => {
         if (d.qrUrl) setQrUrl(d.qrUrl);
         if (d.qrImageBase64) setQrImageBase64(d.qrImageBase64);
         if (d.notice) setNotice(d.notice);
+        if (d.upiId) setUpiId(d.upiId);
+        if (d.telegramUrl) setTelegramUrl(d.telegramUrl);
+        if (d.supportUrl) setSupportUrl(d.supportUrl);
       }
     });
 
@@ -342,6 +347,9 @@ useEffect(() => {
           qrUrl,
           qrImageBase64,
           notice,
+          upiId: String(upiId || "").trim(),
+telegramUrl: String(telegramUrl || "").trim(),
+supportUrl: String(supportUrl || "").trim(),
           updatedBy: user?.email || "team",
           updatedAt: Date.now(),
         },
@@ -354,6 +362,9 @@ useEffect(() => {
           qrUrl,
           qrImageBase64,
           notice,
+          upiId: String(upiId || "").trim(),
+telegramUrl: String(telegramUrl || "").trim(),
+supportUrl: String(supportUrl || "").trim(),
           updatedBy: user?.email || "team",
           updatedAt: Date.now(),
         },
@@ -604,6 +615,24 @@ useEffect(() => {
           </div>
         )}
         <input placeholder="Offer / Notice" value={notice} onChange={(e) => setNotice(e.target.value)} style={{ width: "100%", padding: 10, borderRadius: 8, marginBottom: 10, boxSizing: "border-box" }} />
+        <input
+  placeholder="UPI ID (e.g. magicpay@okaxis)"
+  value={upiId}
+  onChange={(e) => setUpiId(e.target.value)}
+  style={{ width: "100%", padding: 10, marginBottom: 10, borderRadius: 8 }}
+/>
+<input
+  placeholder="Telegram Link (https://t.me/...)"
+  value={telegramUrl}
+  onChange={(e) => setTelegramUrl(e.target.value)}
+  style={{ width: "100%", padding: 10, marginBottom: 10, borderRadius: 8 }}
+/>
+<input
+  placeholder="Support Hub Link (https://...)"
+  value={supportUrl}
+  onChange={(e) => setSupportUrl(e.target.value)}
+  style={{ width: "100%", padding: 10, marginBottom: 10, borderRadius: 8 }}
+/>
         <button onClick={saveConfig} disabled={savingConfig} style={{ padding: "10px 16px", borderRadius: 8, border: 0, fontWeight: 700, cursor: "pointer", background: "#D4AF37", color: "#111" }}>
   {savingConfig ? "Saving..." : "Save to Firestore"}
 </button>
