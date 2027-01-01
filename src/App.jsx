@@ -46,6 +46,29 @@ function compressImageToBase64(file, maxWidth = 800, quality = 0.72) {
     reader.readAsDataURL(file);
   });
 }
+const toFiniteNumber = (val, fallback = 0) => {
+  const n = Number(val);
+  return Number.isFinite(n) ? n : fallback;
+};
+
+const saveCustomerBalance = async (uid, balances, adminUid = "") => {
+  const cleanUid = String(uid || "").trim();
+  if (!cleanUid) throw new Error("Customer UID is required");
+
+  await setDoc(
+    doc(db, "users", cleanUid),
+    {
+      depositBalance: toFiniteNumber(balances.depositBalance, 0),
+      totalEarning: toFiniteNumber(balances.totalEarning, 0),
+      todayEarning: toFiniteNumber(balances.todayEarning, 0),
+      totalCredit: toFiniteNumber(balances.totalCredit, 0),
+      totalDebit: toFiniteNumber(balances.totalDebit, 0),
+      updatedAt: serverTimestamp(),
+      updatedBy: adminUid,
+    },
+    { merge: true }
+  );
+};
 
 export default function App() {
   const [user, setUser] = useState(null);
