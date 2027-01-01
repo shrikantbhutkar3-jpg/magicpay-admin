@@ -382,6 +382,33 @@ useEffect(() => {
       alert("Reply failed: " + (err?.message || err));
     }
   };
+  const handleSaveBalance = async (e) => {
+  e.preventDefault();
+  const cleanUid = balanceUid.trim();
+  if (!cleanUid) {
+    alert("Customer UID टाक.");
+    return;
+  }
+  setSavingBalance(true);
+  try {
+    await saveCustomerBalance(
+      cleanUid,
+      {
+        depositBalance: depositBalanceInput,
+        totalEarning: totalEarningInput,
+        todayEarning: todayEarningInput,
+        totalCredit: totalCreditInput,
+        totalDebit: totalDebitInput,
+      },
+      user?.uid || ""
+    );
+    alert("Balance saved successfully!");
+  } catch (err) {
+    alert("Balance save error: " + (err?.code || err?.message || err));
+  } finally {
+    setSavingBalance(false);
+  }
+};
   const startCustomerThread = (e) => {
     e.preventDefault();
     const cid = newCustomerId.trim();
