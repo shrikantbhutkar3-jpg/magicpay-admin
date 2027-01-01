@@ -76,6 +76,13 @@ export default function App() {
   const [selectedCustomerId, setSelectedCustomerId] = useState("general");
   const [replyText, setReplyText] = useState("");
   const [newCustomerId, setNewCustomerId] = useState("");
+  const [balanceUid, setBalanceUid] = useState("");
+const [depositBalanceInput, setDepositBalanceInput] = useState("0");
+const [totalEarningInput, setTotalEarningInput] = useState("0");
+const [todayEarningInput, setTodayEarningInput] = useState("0");
+const [totalCreditInput, setTotalCreditInput] = useState("0");
+const [totalDebitInput, setTotalDebitInput] = useState("0");
+const [savingBalance, setSavingBalance] = useState(false);
 
   // Shared permission: Admin + Approved Team Members both have full operational access
   
@@ -672,6 +679,66 @@ useEffect(() => {
                 ))
               )}
             </div>
+
+            {role === "admin" && (
+  <form
+    onSubmit={handleSaveBalance}
+    style={{
+      background: "#23103F",
+      border: "1px solid #D4AF37",
+      borderRadius: 12,
+      padding: 16,
+      marginTop: 16,
+      display: "grid",
+      gap: 10,
+    }}
+  >
+    <h3 style={{ color: "#F5D061", margin: 0 }}>Customer Balance Editor</h3>
+    <input
+      placeholder="Customer UID"
+      value={balanceUid}
+      onChange={(e) => setBalanceUid(e.target.value)}
+    />
+    <input
+      type="number"
+      step="any"
+      placeholder="depositBalance"
+      value={depositBalanceInput}
+      onChange={(e) => setDepositBalanceInput(e.target.value)}
+    />
+    <input
+      type="number"
+      step="any"
+      placeholder="totalEarning"
+      value={totalEarningInput}
+      onChange={(e) => setTotalEarningInput(e.target.value)}
+    />
+    <input
+      type="number"
+      step="any"
+      placeholder="todayEarning"
+      value={todayEarningInput}
+      onChange={(e) => setTodayEarningInput(e.target.value)}
+    />
+    <input
+      type="number"
+      step="any"
+      placeholder="totalCredit"
+      value={totalCreditInput}
+      onChange={(e) => setTotalCreditInput(e.target.value)}
+    />
+    <input
+      type="number"
+      step="any"
+      placeholder="totalDebit"
+      value={totalDebitInput}
+      onChange={(e) => setTotalDebitInput(e.target.value)}
+    />
+    <button type="submit" disabled={savingBalance}>
+      {savingBalance ? "Saving..." : "Save Balance"}
+    </button>
+  </form>
+)}
 
             <form onSubmit={sendReply} style={{ display: "flex", gap: 8, minWidth: 0 }}>
               <input placeholder="Type a message..." value={replyText} onChange={(e) => setReplyText(e.target.value)} style={{ flex: 1, padding: 10, borderRadius: 8, minWidth: 0, boxSizing: "border-box" }} />
